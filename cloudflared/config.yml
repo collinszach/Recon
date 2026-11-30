@@ -29,4 +29,9 @@ ingress:
   # Tailscale IP — see above.
   - hostname: recon.zacharyjcollins.com
     service: http://localhost:8010
+  # Remote MCP (claude.ai connector). Must stay OUTSIDE Cloudflare Access:
+  # claude.ai can't complete Access's login, so the app's own token gate
+  # (api/recon_mcp/http.py) is the auth. 8011 = MCP_PORT in .env.
+  - hostname: recon-mcp.zacharyjcollins.com
+    service: http://localhost:8011
   - service: http_status:404

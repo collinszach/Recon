@@ -424,16 +424,33 @@ api/scan/reconcile.py    new/changed/closed diff
 api/scan/runner.py       full daily scan orchestration
 api/scoring/             Claude scorer (stub + live)
 api/brief/generator.py   daily markdown brief
-api/mcp/server.py        MCP tools (Claude drives Recon)
+api/recon_mcp/           MCP tools (tools.py) + stdio (__main__) + HTTP/token gate (http.py)
 api/seed/companies.py    target list from the dashboard
 worker/scheduler.py      APScheduler daily trigger
 web/dashboard.html       master plan + live "Recon Feed" tab
 ```
 
 ## MCP
-`api/mcp/server.py` exposes `list_open_roles`, `get_daily_brief`, `list_applications`,
-`update_application`, `add_company`, `run_scan`. Point a Claude Desktop / agent MCP client at it
-(stdio) to drive Recon conversationally. It reads the same DB as the API.
+`api/recon_mcp/` (renamed from `api/mcp/` on 2026-11-30: the old folder shadowed the `mcp` SDK
+on the import path, so `from mcp.server.fastmcp import FastMCP` always failed and the stdio
+server never actually started. Don't name a local package `mcp` again.)
+
+- Read tools (always on): `recon_status`, `search_roles`, `get_role`, `list_companies`,
+  `list_applications`, `get_application`, `list_inbox_updates`, `list_startups`, `get_daily_brief`.
+- Write tools (`RECON_MCP_WRITE=true`): `track_role`, `update_application`, `add_company`,
+  `add_role` (scores inline), `add_startup`, `add_startup_contact`. Stage moves log an
+  `ApplicationEvent` with `actor="mcp"`.
+- `run_scan` only with `RECON_MCP_ALLOW_SCAN=true` (spends Claude credit).
+- Transports: `python -m recon_mcp` (stdio); `python -m recon_mcp.http` (streamable HTTP,
+  stateless, JSON responses) as the `mcp` compose service on `127.0.0.1:${MCP_PORT:-8011}`,
+  tunneled to `recon-mcp.zacharyjcollins.com`.
+- Auth (`http.py` `TokenGate`): claude.ai connectors can't send static headers, so the token
+  rides in the path, `/mcp/<RECON_MCP_TOKEN>`; Claude Code can send `Authorization: Bearer`.
+  Everything else, including OAuth discovery probes, gets a bare 404. That hostname must NOT
+  sit behind Cloudflare Access (claude.ai can't log in through it). The path token is a shared
+  secret that appears in connector settings and edge logs: rotate by changing the env var.
+- Requires `mcp>=1.8` (pinned 1.12.4). Tool modules must not use `from __future__ import
+  annotations`: FastMCP inspects real annotation objects and crashes on strings.
 
 ## Known gaps / TODO
 - [x] Verify every `ats_token` in the seed list — done 2026-06-12, all 60 hit live.

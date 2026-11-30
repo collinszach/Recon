@@ -38,8 +38,17 @@ heuristic scorer and **zero API spend**. Flip to `live` when you want real fit s
 5. A single Markdown brief is written and shown on the Recon Feed tab.
 
 ## MCP
-`python -m mcp.server` (inside the api image) exposes Recon's tools so Claude can drive it:
-"what's new today?", "move the Samsara app to screen", "add a company". See `CLAUDE.md`.
+Recon's tools are exposed over MCP two ways (both read the same DB as the API):
+
+- **Remote (claude.ai connector, scheduled tasks):** the `mcp` compose service serves
+  streamable HTTP on `127.0.0.1:8011`, routed by cloudflared to `recon-mcp.zacharyjcollins.com`.
+  Set `RECON_MCP_TOKEN` (32+ chars) in `.env`, then add a custom connector in claude.ai with
+  URL `https://recon-mcp.zacharyjcollins.com/mcp/<RECON_MCP_TOKEN>`. Claude Code can use
+  `https://recon-mcp.zacharyjcollins.com/mcp` with `Authorization: Bearer <token>` instead.
+- **Local (stdio):** `docker compose exec api python -m recon_mcp`.
+
+Read tools are always on; `RECON_MCP_WRITE=true` adds pipeline/company/startup writes and
+`RECON_MCP_ALLOW_SCAN=true` adds `run_scan`. See `api/recon_mcp/` and `CLAUDE.md`.
 
 ## First-run checklist
 - [ ] Set `ANTHROPIC_API_KEY` in `.env`

@@ -207,8 +207,13 @@ check("phd-preferred-ok", eligibility_reason("Product Intern", "PhD preferred bu
 check("sophomore", eligibility_reason("2027 Sophomore Internship Program"), "undergraduate-only program")
 check("clearance", eligibility_reason("PM Intern", "Must currently hold an active TS/SCI clearance"),
       "requires an existing security clearance")
-# A clearance the employer sponsors is not a gate — he already tracks one.
-check("clearance-sponsored", eligibility_reason("PM Intern", "Ability to obtain a security clearance"), None)
+# Nov 2026: he is avoiding cleared work, so a sponsored clearance is a gate too.
+check("clearance-sponsored", eligibility_reason("PM Intern", "Ability to obtain a security clearance"),
+      "cleared work (Zach is avoiding clearance roles)")
+check("clearance-ts", eligibility_reason("Product Intern", "Candidates must be eligible to obtain a TS/SCI clearance."),
+      "cleared work (Zach is avoiding clearance roles)")
+check("clearance-not-required", eligibility_reason("PM Intern", "No security clearance required for this role."), None)
+check("no-clearance-mention", eligibility_reason("Product Manager Intern", "Own the roadmap for our fleet IoT product."), None)
 # Mentioning a PhD is not requiring one — the first live run filtered 117 roles
 # on this, including an MS/PhD posting and a JD listing "BS/MS/PhD".
 check("phd-degree-list-title", eligibility_reason("2027 Summer Intern, MS/PhD, Software/ML"), None)
