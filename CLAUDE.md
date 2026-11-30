@@ -332,12 +332,16 @@ behind a Cloudflare Tunnel. See `SPEC.md` for the full spec.
   collinszach/resume). CRUD at `/api/resume`; `POST /api/roles/{id}/tailor` returns a Claude
   match analysis (score, strengths, gaps, keywords, tailored summary, bullets; suggestions only,
   ~$0.02/call). Résumé tab edits it; "Tailor my résumé to this role" sheet on role detail.
-- **Defense is in scope (settled 2026-06-24):** the scorer rubric explicitly ranks
-  defense/national-security PRODUCT roles on merit as a *strength* (federal supply chain, MBSE on
-  a defense Smart MRO, Collins/Raytheon) — NOT a downgrade. Anduril is seeded tier A and scores A
-  live. The earlier "downgrade defense / exclude Anduril" heads-up is obsolete; don't re-add it.
-  Reinforced by the target metros (Charleston, DC/NoVA) which lean defense/gov-tech. `domain`
-  enum includes both `Defense` and `Aerospace`.
+- **Cleared / defense work is OUT (Zach, 2026-11-30; supersedes the 2026-06-24 "defense is in
+  scope" note).** He no longer wants cleared work at all. `scan/eligibility.py` hides roles that
+  require an existing clearance AND roles where the employer sponsors one ("ability to obtain",
+  "TS/SCI clearance"); only an explicit "no clearance required" passes. 16 defense-first
+  companies (Anduril, Palantir, Lockheed, Northrop, RTX, Shield AI, Saronic, Epirus, Mach,
+  Helsing, Vannevar, Ursa Major, Hermeus, CHAOS, Primer, Saildrone) are Tier C via
+  `RETIER_2026_11` in `seed/companies.py`, which only moves rows still at their seeded tier.
+  They're still scanned for the occasional commercial role. Don't re-promote them unless Zach
+  says so. The scorer rubric text that calls defense a strength is dormant (`SCORING_ENABLED=false`)
+  and was left as is.
 - **Access model (2026-06-24):** **Local/Tailscale-only.** The iOS app talks straight to
   `http://100.91.198.28:8010` over Tailscale; the public Cloudflare Tunnel + Access + service
   token were **removed** (the `cloudflared` sidecar is stripped from `docker-compose.prod.yml`,
