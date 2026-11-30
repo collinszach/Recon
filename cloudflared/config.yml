@@ -14,8 +14,16 @@
 # dashboard — so the tunnel is now locally managed instead, putting the ingress
 # rules in git where they're reviewable and deployable.
 #
-# TRADEOFF: editing Public Hostnames in the Cloudflare dashboard no longer has
-# any effect. Change hostnames/origins HERE and redeploy instead.
+# CORRECTION (2026-11-30): that switch never fully took. The tunnel still has a
+# REMOTE (dashboard) configuration, and on connect cloudflared logs "Updated to
+# new configuration ... version=N" and uses it IN PLACE OF the ingress below.
+# So this file is documentation of intent only. Live ingress lives in the
+# dashboard (Zero Trust -> Networks -> Tunnels -> this tunnel -> Public
+# Hostnames) or the API: PUT /accounts/{acct}/cfd_tunnel/{id}/configurations
+# (the NUC's ~/.cloudflared/cert.pem carries an API token that can do it).
+# As of 2026-11-30 the remote config is version 3: recon -> 100.91.198.28:8010
+# (unchanged, still the Tailscale IP the note above says can't hairpin) and
+# recon-mcp -> localhost:8011. Keep this file in sync by hand when you change it.
 #
 # The tunnel ID is not a secret (it's the public DNS CNAME target,
 # <id>.cfargotunnel.com). The credential it pairs with lives only on the NUC at
