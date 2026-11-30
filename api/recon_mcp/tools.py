@@ -73,6 +73,67 @@ def _limit(n: int) -> int:
     return max(1, min(int(n or 1), MAX_LIMIT))
 
 
+def _track_mode() -> str:
+    from config import settings
+    return "intern" if settings.intern_only else settings.track_mode
+
+
+def _feed(query=None, company=None, company_tier=None, mba_only=False,
+          first_seen_within_days=None, posted_within_days=None, include_backfill=True,
+          us_only=True, raw=False, min_fit=None, limit=25, count_only=False):
+    """Mirror of main.list_roles' tracker feed (relevance = in_active_track, not the
+    scorer). Kept here rather than imported because importing main builds the whole
+    FastAPI app, which needs the web/ mount the mcp container doesn't have."""
+    from scan.eligibility import eligibility_reason, off_target_reason
+    from scan.geo import is_us
+    from scan.intern_filter import in_active_track
+    mode = _track_mode()
+    now = datetime.now(timezone.utc)
+    with _session() as db:
+        q = (select(Role).join(Company)
+             .where(Role.status.in_(["open", "changed"]))
+             .where(Role.is_duplicate.is_(False))
+             .where(or_(Role.interest.is_(None), Role.interest != "down"))
+             .where(Company.dismissed_at.is_(None)))
+        if not raw and mode == "intern":
+            # Same coarse SQL prefilter as the API: without it every call loads
+            # ~40k open roles with their JD text.
+            q = q.where(or_(Role.title.ilike("%intern%"), Role.title.ilike("%co-op%"),
+                            Role.title.ilike("%coop%")))
+        if mba_only:
+            q = q.where(Role.is_mba.is_(True))
+        if min_fit:
+            q = q.where(Role.fit_score >= min_fit)
+        if company:
+            q = q.where(Company.name.ilike(f"%{company}%"))
+        if company_tier:
+            q = q.where(Company.tier == company_tier.upper())
+        if first_seen_within_days:
+            q = q.where(Role.first_seen >= now - timedelta(days=first_seen_within_days))
+        if posted_within_days is not None:
+            q = q.where(Role.posted_at >= now - timedelta(days=posted_within_days))
+        if not include_backfill:
+            q = q.where(Role.is_backfill.is_(False))
+        for word in (query or "").split():
+            q = q.where(or_(Role.title.ilike(f"%{word}%"), Role.location.ilike(f"%{word}%")))
+        q = q.order_by(func.coalesce(Role.posted_at, Role.first_seen).desc().nullslast())
+        out, n = [], 0
+        for r in db.scalars(q).yield_per(500):
+            if us_only and not is_us(r.location, r.state, r.title):
+                continue
+            if not raw:
+                if eligibility_reason(r.title, r.description) or off_target_reason(r.title, r.department):
+                    continue
+                if not in_active_track(r.title, r.department, mode):
+                    continue
+            n += 1
+            if not count_only:
+                out.append(_role_row(r))
+                if len(out) >= limit:
+                    break
+        return n if count_only else out
+
+
 def build_server(name: str = "recon", **settings) -> FastMCP:
     server = FastMCP(name, **settings)
     write_enabled = _flag("RECON_MCP_WRITE")
@@ -82,20 +143,28 @@ def build_server(name: str = "recon", **settings) -> FastMCP:
 
     @server.tool()
     def recon_status() -> str:
-        """Snapshot of Recon: open and scored roles, roles first seen in the last
-        24h, applications by stage, pending inbox proposals, and the last scan run.
-        Call this first to orient."""
+        """Snapshot of Recon: roles in the tracker feed (all, and new in the last 24h
+        and 7 days), applications by stage, pending inbox proposals, and the latest
+        finished scan. Call this first to orient."""
+        from config import settings as cfg
         with _session() as db:
-            now = datetime.now(timezone.utc)
             open_q = select(func.count()).select_from(Role).where(Role.status.in_(["open", "changed"]))
             stages = dict(db.execute(select(Application.stage, func.count())
                                      .group_by(Application.stage)).all())
-            last = db.scalar(select(ScanRun).order_by(ScanRun.started_at.desc()))
+            last = db.scalar(select(ScanRun).where(ScanRun.finished_at.isnot(None))
+                             .order_by(ScanRun.started_at.desc()))
+            running = db.scalar(select(func.count()).select_from(ScanRun)
+                                .where(ScanRun.finished_at.is_(None),
+                                       ScanRun.started_at >= datetime.now(timezone.utc) - timedelta(hours=2)))
             return _dump({
-                "open_roles": db.scalar(open_q),
-                "open_scored_roles": db.scalar(open_q.where(Role.scored_at.isnot(None))),
-                "new_last_24h": db.scalar(select(func.count()).select_from(Role)
-                                          .where(Role.first_seen >= now - timedelta(hours=24))),
+                "track_mode": _track_mode(), "scoring_enabled": cfg.scoring_enabled,
+                "open_roles_all": db.scalar(open_q),
+                "feed_roles": _feed(count_only=True),
+                "feed_new_last_24h": _feed(first_seen_within_days=1, include_backfill=False,
+                                           count_only=True),
+                "feed_new_last_7d": _feed(first_seen_within_days=7, include_backfill=False,
+                                          count_only=True),
+                "scan_in_progress": bool(running),
                 "tracked_companies": db.scalar(select(func.count()).select_from(Company)),
                 "applications_by_stage": {s: stages.get(s, 0) for s in STAGES},
                 "pending_inbox_proposals": db.scalar(select(func.count()).select_from(MailMessage)
@@ -111,36 +180,28 @@ def build_server(name: str = "recon", **settings) -> FastMCP:
 
     @server.tool()
     def search_roles(query: str | None = None, company: str | None = None,
-                     company_tier: str | None = None, min_fit: float = 0.0,
-                     mba_only: bool = False, scored_only: bool = True,
+                     company_tier: str | None = None, mba_only: bool = False,
                      first_seen_within_days: int | None = None,
+                     posted_within_days: int | None = None,
+                     include_backfill: bool = True, us_only: bool = True,
+                     raw: bool = False, min_fit: float | None = None,
                      limit: int = 25) -> str:
-        """Search open roles, best fit first.
+        """Search Recon's tracker feed: open roles in the tracks Zach watches
+        (internships), newest posting first. Applies the same filters as the app:
+        not dismissed, not a duplicate, eligible (no PhD-only, undergrad-only or
+        clearance roles), product/strategy/ops/data work, US. Recon's fit scorer is
+        off, so most roles carry no fit score.
         query: words matched against title and location. company: name substring.
-        company_tier: A, B or C. scored_only: only roles Recon scored (its internship
-        feed); set false to browse everything. first_seen_within_days: only roles
-        Recon first saw in the last N days."""
-        with _session() as db:
-            q = (select(Role).join(Company).where(Role.status.in_(["open", "changed"]))
-                 .where(Role.is_duplicate.is_(False)))
-            if scored_only:
-                q = q.where(Role.scored_at.isnot(None))
-            if mba_only:
-                q = q.where(Role.is_mba.is_(True))
-            if min_fit:
-                q = q.where(Role.fit_score >= min_fit)
-            if company:
-                q = q.where(Company.name.ilike(f"%{company}%"))
-            if company_tier:
-                q = q.where(Company.tier == company_tier.upper())
-            if first_seen_within_days:
-                cutoff = datetime.now(timezone.utc) - timedelta(days=first_seen_within_days)
-                q = q.where(Role.first_seen >= cutoff)
-            for word in (query or "").split():
-                q = q.where(or_(Role.title.ilike(f"%{word}%"), Role.location.ilike(f"%{word}%")))
-            q = q.order_by(Role.fit_score.desc().nullslast(), Role.first_seen.desc())
-            rows = db.scalars(q.limit(_limit(limit))).all()
-            return _dump([_role_row(r) for r in rows])
+        company_tier: A, B or C. first_seen_within_days: Recon first saw it in the
+        last N days. posted_within_days: the employer's posting date (undated roles
+        excluded). include_backfill=false drops a newly connected board's back
+        catalogue. raw=true skips the track and eligibility filters and searches
+        every open role. min_fit only filters roles that do have a score."""
+        return _dump(_feed(query=query, company=company, company_tier=company_tier,
+                           mba_only=mba_only, first_seen_within_days=first_seen_within_days,
+                           posted_within_days=posted_within_days,
+                           include_backfill=include_backfill, us_only=us_only, raw=raw,
+                           min_fit=min_fit, limit=_limit(limit)))
 
     @server.tool()
     def get_role(role_id: int) -> str:
