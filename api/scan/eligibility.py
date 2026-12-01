@@ -60,7 +60,8 @@ _CLEARANCE_OBTAIN_RE = re.compile(
     r"|\bwill sponsor\b[^.]{0,30}\bclearance\b"
     r"|\bclearance\s+(is\s+)?sponsored\b"
     r"|\b(ts/sci|top secret|secret)\s+clearance\b"
-    r"|\bsecurity clearance\s+(is\s+)?(required|needed)\b", re.IGNORECASE)
+    r"|\b(security\s+)?clearance\s+(is\s+)?(required|needed)\b"
+    r"|\b(cleared|clearance)\s+(role|position|candidates?|work)\b", re.IGNORECASE)
 _CLEARANCE_NOT_REQUIRED_RE = re.compile(
     r"\b(no|not)\s+(security\s+)?clearance\s+(is\s+)?(required|needed)\b"
     r"|\bclearance\s+(is\s+)?not\s+(required|needed)\b"

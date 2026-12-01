@@ -212,6 +212,8 @@ check("clearance-sponsored", eligibility_reason("PM Intern", "Ability to obtain 
       "cleared work (Zach is avoiding clearance roles)")
 check("clearance-ts", eligibility_reason("Product Intern", "Candidates must be eligible to obtain a TS/SCI clearance."),
       "cleared work (Zach is avoiding clearance roles)")
+check("clearance-title", eligibility_reason("MBA Intern Summer 2027 (Mission Lead - Clearance Required)", ""),
+      "cleared work (Zach is avoiding clearance roles)")
 check("clearance-not-required", eligibility_reason("PM Intern", "No security clearance required for this role."), None)
 check("no-clearance-mention", eligibility_reason("Product Manager Intern", "Own the roadmap for our fleet IoT product."), None)
 # Mentioning a PhD is not requiring one — the first live run filtered 117 roles
