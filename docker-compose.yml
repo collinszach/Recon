@@ -57,5 +57,27 @@ services:
       - ./secrets:/app/secrets:ro
     restart: unless-stopped
 
+  # Remote MCP for claude.ai connectors / scheduled tasks. Same image as the API.
+  # Published on localhost only; cloudflared (host network) is the sole way in.
+  # Refuses to start without a 32+ char RECON_MCP_TOKEN. See api/recon_mcp/http.py.
+  mcp:
+    build: ./api
+    container_name: recon-mcp
+    env_file: .env
+    command: ["python", "-m", "recon_mcp.http"]
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+    ports:
+      - "127.0.0.1:${MCP_PORT:-8011}:8011"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8011/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
 volumes:
   recon-pgdata:

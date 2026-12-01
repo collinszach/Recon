@@ -46,15 +46,25 @@ _UNDERGRAD_ONLY_RE = re.compile(
     r"|\bundergraduate(s)? only\b|\bmust be (a|an) undergraduate\b"
     r"|\bbachelor'?s? (students|candidates) only\b", re.IGNORECASE)
 
-# An EXISTING clearance is a gate. One the employer will sponsor is not — he
-# already has a TS-cleared Microsoft role in his pipeline.
+# Clearance is a gate both ways now. Until 2026-11 a clearance the employer
+# would sponsor was allowed through (he had a TS-cleared Microsoft role in his
+# pipeline), but in Nov 2026 Zach said he wants to stay away from cleared work
+# entirely, so "ability to obtain" hides the role too. Only an explicit "no
+# clearance required" lets a clearance mention through.
 _CLEARANCE_RE = re.compile(
     r"\b(active|current|existing)\s+(ts/sci|top secret|secret|security)\s*clearance\b"
     r"|\bmust (currently )?(possess|hold|have)\b[^.]{0,40}\bclearance\b"
     r"|\bclearance\s+is\s+required\s+(at|prior to)\s+(start|hire)\b", re.IGNORECASE)
-_CLEARANCE_SPONSORED_RE = re.compile(
-    r"\b(ability|able) to obtain\b[^.]{0,30}\bclearance\b|\bwill sponsor\b[^.]{0,30}\bclearance\b"
-    r"|\bclearance\s+(is\s+)?(sponsored|not required)\b", re.IGNORECASE)
+_CLEARANCE_OBTAIN_RE = re.compile(
+    r"\b(ability|able|eligib\w*|willing(ness)?) to (obtain|maintain|acquire)\b[^.]{0,30}\bclearance\b"
+    r"|\bwill sponsor\b[^.]{0,30}\bclearance\b"
+    r"|\bclearance\s+(is\s+)?sponsored\b"
+    r"|\b(ts/sci|top secret|secret)\s+clearance\b"
+    r"|\bsecurity clearance\s+(is\s+)?(required|needed)\b", re.IGNORECASE)
+_CLEARANCE_NOT_REQUIRED_RE = re.compile(
+    r"\b(no|not)\s+(security\s+)?clearance\s+(is\s+)?(required|needed)\b"
+    r"|\bclearance\s+(is\s+)?not\s+(required|needed)\b"
+    r"|\bdoes\s+not\s+require\b[^.]{0,20}\bclearance\b", re.IGNORECASE)
 
 # ── the work he's actually looking for ──────────────────────────────────────
 _TARGET_RE = re.compile(
@@ -98,8 +108,12 @@ def eligibility_reason(title: str | None, description: str | None = None) -> str
     hay = f"{t}\n{body}"
     if _UNDERGRAD_ONLY_RE.search(hay):
         return "undergraduate-only program"
-    if _CLEARANCE_RE.search(hay) and not _CLEARANCE_SPONSORED_RE.search(hay):
+    if _CLEARANCE_NOT_REQUIRED_RE.search(hay):
+        return None
+    if _CLEARANCE_RE.search(hay):
         return "requires an existing security clearance"
+    if _CLEARANCE_OBTAIN_RE.search(hay):
+        return "cleared work (Zach is avoiding clearance roles)"
     return None
 
 

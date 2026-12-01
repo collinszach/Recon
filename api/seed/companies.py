@@ -159,14 +159,14 @@ SEED = [
     # DEFENSE / NATIONAL SECURITY — in scope per Zach (federal supply chain,
     # MBSE on a defense Smart MRO, Collins Aerospace/Raytheon). Ranked on merit.
     # ════════════════════════════════════════════════════════════════════
-    ("Anduril",            "A", "greenhouse", "andurilindustries", "https://www.anduril.com/careers/", "Defense/Hardware/AI · autonomy + defense logistics — strong SCM+hardware+AI fit"),
-    ("Palantir",           "A", "lever",      "palantir",       "https://www.palantir.com/careers/", "Defense/AI&Data · data platforms for gov + commercial — direct federal/data fit; caveat 2026-07-07: open roles skew software-dev/IC-heavy (fewer PM-shaped postings) and Zach's heard (unverified) WLB runs demanding — worth a closer look per-role rather than assuming"),
-    ("Shield AI",          "B", "lever",      "shieldai",       "https://shield.ai/careers/", "Defense/AI · autonomous aircraft (Hivemind)"),
-    ("Saronic",            "B", "ashby",      "saronic",        "https://www.saronic.com/careers", "Defense/Hardware · autonomous naval vessels"),
-    ("Epirus",             "B", "greenhouse", "epirus",         "https://www.epirusinc.com/careers", "Defense/Hardware · directed-energy systems"),
-    ("Mach Industries",    "B", "greenhouse", "machindustries", "https://www.machindustries.com/careers", "Defense/Hardware · advanced defense manufacturing (moved off ashby:mach, 2026-09-21)"),
+    ("Anduril",            "C", "greenhouse", "andurilindustries", "https://www.anduril.com/careers/", "Defense/Hardware/AI · autonomy + defense logistics — strong SCM+hardware+AI fit"),
+    ("Palantir",           "C", "lever",      "palantir",       "https://www.palantir.com/careers/", "Defense/AI&Data · data platforms for gov + commercial — direct federal/data fit; caveat 2026-07-07: open roles skew software-dev/IC-heavy (fewer PM-shaped postings) and Zach's heard (unverified) WLB runs demanding — worth a closer look per-role rather than assuming"),
+    ("Shield AI",          "C", "lever",      "shieldai",       "https://shield.ai/careers/", "Defense/AI · autonomous aircraft (Hivemind)"),
+    ("Saronic",            "C", "ashby",      "saronic",        "https://www.saronic.com/careers", "Defense/Hardware · autonomous naval vessels"),
+    ("Epirus",             "C", "greenhouse", "epirus",         "https://www.epirusinc.com/careers", "Defense/Hardware · directed-energy systems"),
+    ("Mach Industries",    "C", "greenhouse", "machindustries", "https://www.machindustries.com/careers", "Defense/Hardware · advanced defense manufacturing (moved off ashby:mach, 2026-09-21)"),
     ("Rocket Lab",         "B", "greenhouse", "rocketlab",      "https://www.rocketlabusa.com/careers/", "Defense/Space · launch + space systems"),
-    ("Helsing",            "B", "greenhouse", "helsing",        "https://helsing.ai/jobs", "Defense/AI · AI for defense (Europe — location tradeoff)"),
+    ("Helsing",            "C", "greenhouse", "helsing",        "https://helsing.ai/jobs", "Defense/AI · AI for defense (Europe — location tradeoff)"),
     ("Primer",             "C", "ashby",      "primer",         "https://primer.ai/careers/", "Defense/AI&Data · NLP for national security"),
     ("Astranis",           "B", "greenhouse", "astranis",       "https://www.astranis.com/careers", "Aerospace/Space · GEO satellites — aerospace sector, ME/hardware fit"),
 
@@ -188,7 +188,7 @@ SEED = [
     ("Vast",               "B", "greenhouse", "vast",           "https://www.vastspace.com/careers", "Aerospace/Space · commercial space stations (Long Beach, SoCal)"),
     ("Impulse Space",      "C", "ashby",      "impulse",        "https://www.impulsespace.com/careers", "Aerospace/Space · in-space transportation (SoCal); small board"),
     ("Saildrone",          "C", "greenhouse", "saildroneinc",   "https://www.saildrone.com/careers", "Defense/Hardware · autonomous maritime vehicles — ocean data + national security"),
-    ("Vannevar Labs",      "B", "greenhouse", "vannevarlabs",   "https://www.vannevarlabs.com/careers", "Defense/AI&Data · software for national security"),
+    ("Vannevar Labs",      "C", "greenhouse", "vannevarlabs",   "https://www.vannevarlabs.com/careers", "Defense/AI&Data · software for national security"),
     ("ID.me",              "B", "greenhouse", "idme",           "https://www.id.me/careers", "Gov-tech/Platform · digital identity for gov + commercial (McLean, DC/NoVA) — federal fit"),
     # ── Platform / data (NYC, Boston) ───────────────────────────────────
     ("Datadog",            "B", "greenhouse", "datadog",        "https://careers.datadoghq.com", "Platform/AI&Data · observability; strong product org (NYC)"),
@@ -218,14 +218,14 @@ SEED = [
     # ════════════════════════════════════════════════════════════════════
     ("Dexory",             "B", "greenhouse", "dexory",         "https://www.dexory.com/careers", "SCM&Twins/Hardware · warehouse inventory robots + digital twin (UK) — bullseye SCM+robotics fit"),
     ("Isar Aerospace",     "B", "greenhouse", "isaraerospace",  "https://www.isaraerospace.com/careers", "Aerospace/Space · orbital launch vehicles (Germany) — aero+ME fit"),
-    ("Ursa Major",         "B", "greenhouse", "ursamajor",      "https://www.ursamajor.com/careers", "Defense/Space · rocket propulsion (Colorado) — defense+hardware+ME fit"),
+    ("Ursa Major",         "C", "greenhouse", "ursamajor",      "https://www.ursamajor.com/careers", "Defense/Space · rocket propulsion (Colorado) — defense+hardware+ME fit"),
     ("Muon Space",         "C", "greenhouse", "muonspace",      "https://www.muonspace.com/careers", "Aerospace/Space · Earth-observation satellites (US)"),
     ("ElevenLabs",         "C", "ashby",      "elevenlabs",     "https://elevenlabs.io/careers", "AI&Data · voice AI (NYC/London) — fast-growing, intl"),
     ("Monzo",              "C", "greenhouse", "monzo",          "https://monzo.com/careers", "Finance · digital bank (London) — intl fintech"),
     # ── ATS pinned via careers-page detection (slug != name) ────────────
     ("Applied Intuition",  "B", "ashby",      "applied",        "https://www.appliedintuition.com/careers", "Autonomy/AI&Data · AV + defense simulation/validation — autonomy & defense fit (Mountain View/SoCal)"),
     ("Gecko Robotics",     "B", "ashby",      "gecko-robotics", "https://www.geckorobotics.com/careers", "Hardware/Robotics/AI · robots + AI for critical infrastructure (Pittsburgh, PA) — robotics+industrial fit"),
-    ("Hermeus",            "B", "lever",      "hermeus",        "https://www.hermeus.com/careers", "Aerospace/Defense · hypersonic aircraft (Atlanta) — aero+ME+defense fit"),
+    ("Hermeus",            "C", "lever",      "hermeus",        "https://www.hermeus.com/careers", "Aerospace/Defense · hypersonic aircraft (Atlanta) — aero+ME+defense fit"),
     ("Mistral AI",         "C", "lever",      "mistral",        "https://mistral.ai/careers", "AI&Data · frontier LLM lab (France) — intl"),
 
     # ════════════════════════════════════════════════════════════════════
@@ -353,9 +353,9 @@ SEED = [
     ("FedEx",               "B", "jsearch_company", None, "https://careers.fedex.com", "Logistics · Fortune 500"),
     ("The Coca-Cola Company", "B", "jsearch_company", None, "https://www.coca-colacompany.com/careers", "Consumer · Fortune 500"),
     ("Charles Schwab",      "B", "jsearch_company", None, "https://www.schwabjobs.com", "Finance · Fortune 500"),
-    ("Lockheed Martin",     "A", "jsearch_company", None, "https://www.lockheedmartinjobs.com", "Defense/Aerospace · Fortune 500"),
-    ("Northrop Grumman",    "A", "jsearch_company", None, "https://www.northropgrumman.com/careers", "Defense/Aerospace · Fortune 500"),
-    ("Raytheon Technologies (RTX)", "A", "jsearch_company", None, "https://www.rtx.com/careers", "Defense/Aerospace · Fortune 500"),
+    ("Lockheed Martin",     "C", "jsearch_company", None, "https://www.lockheedmartinjobs.com", "Defense/Aerospace · Fortune 500"),
+    ("Northrop Grumman",    "C", "jsearch_company", None, "https://www.northropgrumman.com/careers", "Defense/Aerospace · Fortune 500"),
+    ("Raytheon Technologies (RTX)", "C", "jsearch_company", None, "https://www.rtx.com/careers", "Defense/Aerospace · Fortune 500"),
     ("Charter Communications", "B", "jsearch_company", None, "https://jobs.charter.com", "Telecom · Fortune 500"),
 
     # ── Added 2026-09-28 ──────────────────────────────────────────────────────
@@ -372,7 +372,7 @@ SEED = [
     ("Redwood Materials",   "B", "greenhouse", "redwoodmaterials", "https://job-boards.greenhouse.io/redwoodmaterials", "Climate · battery recycling & materials"),
     ("Antora Energy",       "B", "greenhouse", "antora",           "https://job-boards.greenhouse.io/antora",           "Climate · industrial thermal storage"),
     ("Fervo Energy",        "B", "greenhouse", "fervoenergy",      "https://job-boards.greenhouse.io/fervoenergy",      "Climate · next-gen geothermal"),
-    ("CHAOS Industries",    "B", "greenhouse", "chaosindustries",  "https://job-boards.greenhouse.io/chaosindustries",  "Defense · sensing & radar"),
+    ("CHAOS Industries",    "C", "greenhouse", "chaosindustries",  "https://job-boards.greenhouse.io/chaosindustries",  "Defense · sensing & radar"),
     ("Gusto",               "B", "greenhouse", "gusto",            "https://job-boards.greenhouse.io/gusto",            "Fintech · payroll & HR"),
     ("Carta",               "B", "greenhouse", "carta",            "https://job-boards.greenhouse.io/carta",            "Fintech · equity management"),
     ("Aptos Labs",          "B", "greenhouse", "aptoslabs",        "https://job-boards.greenhouse.io/aptoslabs",        "Fintech · blockchain infrastructure"),
@@ -385,10 +385,40 @@ SEED = [
 AGGREGATOR_SOURCES = {"adzuna", "jsearch", "jsearch_company", "themuse", "usajobs", ""}
 
 
+# Nov 2026: Zach wants to stay away from cleared work, so defense-first
+# companies drop to Tier C (still scanned for the odd commercial role; the
+# eligibility gate in scan/eligibility.py hides anything clearance-bound).
+# seed() never touches the tier of an existing row, so this map carries the
+# change to live databases: a row moves only if it still has the tier it was
+# seeded with, which means a tier Zach set by hand is left alone.
+RETIER_2026_11 = {
+    "Anduril": "A", "Palantir": "A", "Lockheed Martin": "A", "Northrop Grumman": "A",
+    "Raytheon Technologies (RTX)": "A", "Shield AI": "B", "Saronic": "B", "Epirus": "B",
+    "Mach Industries": "B", "Helsing": "B", "Vannevar Labs": "B", "Ursa Major": "B",
+    "Hermeus": "B", "CHAOS Industries": "B", "Primer": "C", "Saildrone": "C",
+}
+RETIER_NOTE = "Demoted to C 2026-11: avoiding cleared/defense work."
+
+
+def _apply_retier(db) -> int:
+    moved = 0
+    for name, old_tier in RETIER_2026_11.items():
+        co = db.scalar(select(Company).where(Company.name == name))
+        if co is None or co.tier != old_tier or old_tier == "C":
+            if co is not None and old_tier == "C" and RETIER_NOTE not in (co.notes or ""):
+                co.notes = f"{co.notes} · {RETIER_NOTE}" if co.notes else RETIER_NOTE
+            continue
+        co.tier = "C"
+        co.notes = f"{co.notes} · {RETIER_NOTE}" if co.notes else RETIER_NOTE
+        moved += 1
+    return moved
+
+
 def seed() -> int:
     db = SessionLocal()
     added = updated = 0
     try:
+        _apply_retier(db)
         for name, tier, ats, token, url, notes in SEED:
             exists = db.scalar(select(Company).where(Company.name == name))
             if exists:
